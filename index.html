@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bugün Nasılsın Dostum?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- TEMEL AYARLAR --- */
+        :root {
+            --glass: rgba(255, 255, 255, 0.85); 
+            --text: #2d3436;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            margin: 0; padding: 0; height: 100vh; overflow: hidden;
+            color: var(--text);
+            display: flex; justify-content: center; align-items: center;
+            
+            /* Animasyonlu Arka Plan */
+            background: linear-gradient(-45deg, #FFC796, #FF6B6B, #FEA399, #FFDEE9, #f6d365);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            transition: all 0.8s ease-in-out;
+        }
+
+        body.calm-theme {
+             background: linear-gradient(-45deg, #a1c4fd, #c2e9fb, #abdcff, #84fab0, #8fd3f4);
+             background-size: 400% 400%;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        h1, h2, h3, button { font-family: 'Fredoka', sans-serif; }
+
+        .screen {
+            display: none; width: 100%; height: 100%;
+            flex-direction: column; justify-content: center; align-items: center;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .screen.active { display: flex; }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.95) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        /* ORTAK KART TASARIMI */
+        .card {
+            background: var(--glass); padding: 40px; border-radius: 30px;
+            width: 340px; text-align: center; position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        /* GİRİŞ EKRANI */
+        .hero-title {
+            font-size: 5rem; color: #fff; text-align: center;
+            text-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            line-height: 1.1; margin-bottom: 30px; cursor: default;
+            transition: transform 0.3s;
+        }
+        .hero-title:hover { transform: scale(1.02) rotate(-1deg); }
+
+        input {
+            width: 100%; padding: 15px; margin: 8px 0;
+            border: 2px solid transparent; background: rgba(255,255,255,0.5);
+            border-radius: 15px; font-family: 'Nunito', sans-serif;
+            font-weight: 700; outline: none; box-sizing: border-box; transition: 0.3s;
+        }
+        input:focus { background: #fff; border-color: #ff9f43; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+
+        .btn-main {
+            width: 100%; padding: 15px; background: #ff6b6b;
+            color: white; border: none; border-radius: 15px;
+            font-size: 1.2rem; cursor: pointer; margin-top: 15px;
+            box-shadow: 0 8px 20px -5px rgba(255, 107, 107, 0.5);
+            transition: 0.2s;
+            background-image: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+        }
+        .btn-main:hover { transform: translateY(-2px); box-shadow: 0 12px 25px -5px rgba(255, 107, 107, 0.6); }
+        
+        /* SLIDER & DASHBOARD */
+        .date-badge {
+            background: rgba(255,255,255,0.2); padding: 10px 25px;
+            border-radius: 50px; color: #fff; font-weight: bold;
+            margin-bottom: 20px; backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+            font-size: 1.1rem; text-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .mood-val { font-size: 5rem; font-family: 'Fredoka', sans-serif; display: block; margin: 10px 0; }
+        
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 35px; width: 35px; border-radius: 50%;
+            background: #fff; border: 5px solid var(--thumb-color, #ff6b6b);
+            cursor: pointer; margin-top: -14px; box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            transition: border-color 0.3s;
+        }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 8px; background: rgba(0,0,0,0.05); border-radius: 10px; }
+
+        /* CHAT */
+        .chat-box {
+            width: 95%; max-width: 800px; height: 85vh;
+            background: rgba(255, 255, 255, 0.9); border-radius: 30px;
+            display: flex; flex-direction: column; overflow: hidden;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.15); backdrop-filter: blur(20px);
+        }
+        .chat-header {
+            padding: 20px; background: rgba(255,255,255,0.8); border-bottom: 1px solid rgba(0,0,0,0.05);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .chat-msgs { flex: 1; padding: 25px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; background: rgba(250, 250, 250, 0.5); }
+        .msg { max-width: 80%; padding: 15px 20px; border-radius: 20px; font-size: 1rem; line-height: 1.5; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+        .bot { background: #fff; align-self: flex-start; border-bottom-left-radius: 4px; color: #444; }
+        .user { background: linear-gradient(45deg, #6c5ce7, #8e44ad); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+        .chat-input-area { padding: 20px; background: rgba(255,255,255,0.8); border-top: 1px solid rgba(0,0,0,0.05); display: flex; gap: 10px; }
+
+        /* 4. ÖZET EKRANI ÖZEL STİLLERİ */
+        .summary-card { width: 90%; max-width: 600px; padding: 30px; }
+        .reco-container { 
+            display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; text-align: left; 
+        }
+        .reco-item {
+            background: rgba(255,255,255,0.6); padding: 15px; border-radius: 15px;
+            text-decoration: none; color: #444; transition: 0.3s; display: flex; align-items: center; gap: 10px;
+            border: 1px solid transparent;
+        }
+        .reco-item:hover { background: #fff; transform: translateY(-3px); border-color: #ff9f43; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .emoji-icon { font-size: 1.5rem; }
+        .reco-text { font-size: 0.9rem; font-weight: bold; }
+        .history-mini { display: flex; justify-content: center; gap: 5px; margin: 15px 0; }
+
+        .toggle-link { margin-top: 20px; font-size: 0.9rem; color: #636e72; cursor: pointer; text-decoration: underline; }
+        .alert-msg { color: #ff6b6b; font-size: 0.9rem; margin-bottom: 10px; display: none; font-weight: bold;}
+    </style>
+</head>
+<body>
+
+    <div id="screen-login" class="screen active">
+        <h1 class="hero-title">BUGÜN<br>NASILSIN<br>DOSTUM?</h1>
+        <div class="card">
+            <h2 id="form-title" style="margin-top:0; color:#2d3436;">Giriş Yap</h2>
+            <div id="alert-box" class="alert-msg"></div>
+            <input type="text" id="username" placeholder="Kullanıcı Adı">
+            <input type="password" id="password" placeholder="Şifre">
+            <button class="btn-main" id="auth-btn" onclick="handleAuth()">Giriş Yap</button>
+            <div class="toggle-link" id="toggle-text" onclick="toggleMode()">Hesabın yok mu? Kayıt Ol</div>
+        </div>
+    </div>
+
+    <div id="screen-dash" class="screen">
+        <div class="date-badge" id="date-text">...</div>
+        <div class="card" style="width: 90%; max-width: 500px;">
+            <h2 id="welcome-text" style="color:#6c5ce7; margin-bottom: 5px;">Selam!</h2>
+            <p id="q-text" style="color:#666; margin-bottom: 25px; font-weight:600;">Günün nasıl geçiyor dostum?</p>
+            <span class="mood-val" id="mood-display">5.0</span>
+            <input type="range" id="slider" min="0" max="10" step="0.1" value="5" oninput="updateMoodUI()">
+            <button class="btn-main" id="save-btn" onclick="saveMood()">Puanı Kaydet</button>
+        </div>
+        <div id="history-row" style="margin-top:20px; display:flex; gap:8px;"></div>
+    </div>
+
+    <div id="screen-chat" class="screen">
+        <div class="chat-box">
+            <div class="chat-header">
+                <div>
+                    <h3 style="margin:0;">DostumAI</h3>
+                    <span style="font-size:0.75rem; color:#888;">Durum: Seni Dinliyor</span>
+                </div>
+                <button class="btn-main" style="width:auto; padding:8px 20px; margin:0; font-size:0.9rem; background:#fff; color:#2d3436; box-shadow:0 5px 15px rgba(0,0,0,0.1);" onclick="goToSummary()">Görüşürüz</button>
+            </div>
+            <div class="chat-msgs" id="msgs-area"></div>
+            <div class="chat-input-area">
+                <input type="text" id="msg-inp" placeholder="İçini dök dostum..." onkeypress="if(event.key==='Enter') send()">
+                <button class="btn-main" style="width:80px; margin:0;" onclick="send()">Yolla</button>
+            </div>
+        </div>
+        <div style="position:fixed; bottom:10px; right:10px; opacity:0.3; font-size:1.2rem; cursor:pointer;" onclick="toggleApiInput()">⚙️</div>
+    </div>
+
+    <div id="screen-summary" class="screen">
+        <div class="card summary-card">
+            <h2 style="color:#6c5ce7;">Görüşmek Üzere Dostum!</h2>
+            <p style="color:#666;">Bugünkü kaydın alındı. İşte günün özeti:</p>
+            
+            <div style="background: rgba(255,255,255,0.5); padding:10px; border-radius:15px; margin: 10px 0;">
+                <span style="font-size:0.9rem; color:#555;">Bugünkü Puanın</span>
+                <div id="final-score" style="font-size:3rem; font-family:'Fredoka'; font-weight:bold;">5.0</div>
+            </div>
+
+            <p style="font-size:0.9rem; color:#888; margin-bottom:5px;">Son Günlerin:</p>
+            <div id="final-history" class="history-mini"></div>
+
+            <h3 style="margin-top:25px; margin-bottom:10px; color:#2d3436;">Senin İçin Seçtiklerim 🎁</h3>
+            <div class="reco-container" id="recommendations">
+                </div>
+
+            <button class="btn-main" style="margin-top:30px; background:#636e72;" onclick="location.reload()">Ana Ekrana Dön</button>
+        </div>
+    </div>
+
+    <script>
+        let isLoginMode = true;
+        let currentUser = "";
+        let currentMood = 5.0;
+        let apiKey = localStorage.getItem("my_gemini_key") || "";
+        let chatHist = [];
+
+        // --- GİRİŞ / KAYIT ---
+        function toggleMode() {
+            isLoginMode = !isLoginMode;
+            const title = document.getElementById('form-title');
+            const btn = document.getElementById('auth-btn');
+            const link = document.getElementById('toggle-text');
+            document.getElementById('alert-box').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+
+            if(isLoginMode) { title.innerText = "Giriş Yap"; btn.innerText = "Giriş Yap"; link.innerText = "Hesabın yok mu? Kayıt Ol"; } 
+            else { title.innerText = "Yeni Kayıt"; btn.innerText = "Kayıt Ol ve Başla"; link.innerText = "Zaten hesabın var mı? Giriş Yap"; }
+        }
+
+        function handleAuth() {
+            const u = document.getElementById('username').value.trim();
+            const p = document.getElementById('password').value.trim();
+            const alertBox = document.getElementById('alert-box');
+
+            if(!u || !p) { alertBox.innerText = "Lütfen alanları doldur dostum."; alertBox.style.display = 'block'; return; }
+            const storedPass = localStorage.getItem('user_pass_' + u);
+
+            if(isLoginMode) {
+                if(storedPass && storedPass === p) loginSuccess(u);
+                else { alertBox.innerText = storedPass ? "Şifre yanlış dostum!" : "Kullanıcı bulunamadı."; alertBox.style.display = 'block'; }
+            } else {
+                if(storedPass) { alertBox.innerText = "Bu isim alınmış."; alertBox.style.display = 'block'; }
+                else { localStorage.setItem('user_pass_' + u, p); alert("Kayıt başarılı! Hoş geldin."); loginSuccess(u); }
+            }
+        }
+
+        function loginSuccess(user) {
+            currentUser = user;
+            const d = new Date();
+            document.getElementById('date-text').innerText = d.toLocaleDateString('tr-TR', {weekday:'long', day:'numeric', month:'long'});
+            document.getElementById('welcome-text').innerText = `Selam, ${currentUser}!`;
+            const qs = ["Güne Puanın Kaç Dostum?", "Enerjin Nasıl?", "Günün Rengi Ne?", "Nasıl Hissediyorsun?"];
+            document.getElementById('q-text').innerText = qs[Math.floor(Math.random()*qs.length)];
+            loadHistory('history-row');
+            switchScreen('screen-dash');
+            updateMoodUI();
+        }
+
+        function switchScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function updateMoodUI() {
+            const val = document.getElementById('slider').value;
+            currentMood = val;
+            const disp = document.getElementById('mood-display');
+            disp.innerText = parseFloat(val).toFixed(1);
+            let c = "#feca57";
+            if(val < 5) c = "#ff6b6b"; else if(val < 6.5) c = "#ff9f43"; else if(val < 8) c = "#54a0ff"; else c = "#1dd1a1";
+            disp.style.color = c;
+            document.querySelector('input[type=range]').style.setProperty('--thumb-color', c);
+            document.getElementById('save-btn').style.backgroundColor = c;
+            document.getElementById('save-btn').style.boxShadow = `0 8px 20px -5px ${c}99`;
+        }
+
+        function saveMood() {
+            const dateKey = new Date().toISOString().split('T')[0];
+            localStorage.setItem(`mood_${currentUser}_${dateKey}`, JSON.stringify({ s: currentMood, d: new Date().toLocaleDateString('tr-TR') }));
+            
+            // Tema Ayarı
+            if(currentMood < 6.5) document.body.classList.add('calm-theme');
+            else document.body.classList.remove('calm-theme');
+
+            switchScreen('screen-chat');
+            setTimeout(() => {
+                let m = "";
+                if(currentMood < 5) m = `Puanın biraz düşük (${currentMood})... Anlatmak ister misin, canını ne sıktı?`;
+                else if(currentMood < 7) m = `Fena değil (${currentMood}). Günü güzelleştirmek için ne lazım?`;
+                else m = `Harika bir gün! (${currentMood}). Bu enerjiyi neye borçluyuz?`;
+                addMsg(m, 'bot');
+            }, 800);
+        }
+
+        // Geçmiş Yükleme (ID parametresi eklendi, iki ekranda da kullanılsın diye)
+        function loadHistory(elementId) {
+            const h = document.getElementById(elementId); h.innerHTML = "";
+            Object.keys(localStorage).forEach(key => {
+                if(key.startsWith(`mood_${currentUser}_`)) {
+                    const data = JSON.parse(localStorage.getItem(key));
+                    const b = document.createElement('div');
+                    b.style.cssText = "width:30px; height:30px; border-radius:50%; display:flex; justify-content:center; align-items:center; font-size:0.7rem; font-weight:bold; color:#fff; box-shadow:0 3px 10px rgba(0,0,0,0.1);";
+                    b.innerText = data.s;
+                    let bg = "#ccc"; if(data.s < 5) bg = "#ff6b6b"; else if(data.s < 6.5) bg = "#ff9f43"; else if(data.s < 8) bg = "#54a0ff"; else bg = "#1dd1a1";
+                    b.style.background = bg; b.title = data.d; h.appendChild(b);
+                }
+            });
+        }
+
+        // --- YENİ: ÖZET EKRANI FONKSİYONU ---
+        function goToSummary() {
+            // Puanı Göster
+            const finalScore = document.getElementById('final-score');
+            finalScore.innerText = currentMood;
+            let c = "#feca57";
+            if(currentMood < 5) c = "#ff6b6b"; else if(currentMood < 6.5) c = "#ff9f43"; else if(currentMood < 8) c = "#54a0ff"; else c = "#1dd1a1";
+            finalScore.style.color = c;
+
+            // Geçmişi Göster
+            loadHistory('final-history');
+
+            // Önerileri Hazırla
+            const recContainer = document.getElementById('recommendations');
+            recContainer.innerHTML = "";
+
+            let recs = [];
+            // Düşük Puan İçin Öneriler
+            if(currentMood < 6.0) {
+                recs = [
+                    { icon: "🎵", text: "Sakinleştirici Lo-Fi Dinle", url: "https://www.youtube.com/results?search_query=lofi+hip+hop+radio+relaxing" },
+                    { icon: "😺", text: "Komik Kedi Videoları", url: "https://www.youtube.com/results?search_query=funny+cat+compilation" },
+                    { icon: "🎤", text: "Stand-Up İzle ve Gül", url: "https://www.youtube.com/results?search_query=best+stand+up+comedy" },
+                    { icon: "🌿", text: "Doğa Sesleri ile Rahatla", url: "https://www.youtube.com/results?search_query=relaxing+nature+sounds" }
+                ];
+            } 
+            // Yüksek Puan İçin Öneriler
+            else {
+                recs = [
+                    { icon: "🔥", text: "Enerjik Pop Listesi", url: "https://www.youtube.com/results?search_query=pop+music+playlist+2024" },
+                    { icon: "🚀", text: "Motivasyon Videosu", url: "https://www.youtube.com/results?search_query=best+motivational+video" },
+                    { icon: "💃", text: "Dans Etmelik Şarkılar", url: "https://www.youtube.com/results?search_query=dance+music+playlist" },
+                    { icon: "🧠", text: "İlginç Bir Şeyler Öğren", url: "https://www.youtube.com/results?search_query=interesting+facts+video" }
+                ];
+            }
+
+            // Önerileri HTML'e dök
+            recs.forEach(r => {
+                const item = document.createElement('a');
+                item.className = 'reco-item';
+                item.href = r.url;
+                item.target = "_blank"; // Yeni sekmede açar
+                item.innerHTML = `<span class="emoji-icon">${r.icon}</span><span class="reco-text">${r.text}</span>`;
+                recContainer.appendChild(item);
+            });
+
+            switchScreen('screen-summary');
+        }
+
+        // --- CHAT ---
+        async function send() {
+            const inp = document.getElementById('msg-inp'); const txt = inp.value.trim(); if(!txt) return;
+            addMsg(txt, 'user'); inp.value = '';
+            const loadId = 'load-'+Date.now();
+            const l = document.createElement('div'); l.className = 'msg bot'; l.id = loadId; l.innerText = 'DostumAI yazıyor...';
+            document.getElementById('msgs-area').appendChild(l);
+
+            if(apiKey && apiKey.startsWith("AIza")) {
+                try {
+                    chatHist.push({role: "user", parts: [{text: `Kullanıcı: ${currentUser}, Duygu Puanı: ${currentMood}. Mesaj: ${txt}`}]});
+                    const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${apiKey}`, {
+                        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({contents: chatHist})
+                    });
+                    const data = await resp.json(); const reply = data.candidates[0].content.parts[0].text;
+                    document.getElementById(loadId).remove(); addMsg(reply, 'bot'); chatHist.push({role: "model", parts: [{text: reply}]});
+                } catch(e) { document.getElementById(loadId).remove(); addMsg("Bağlantı sorunu, yerel hafızama geçtim.", 'bot'); addMsg(localBrain(txt), 'bot'); }
+            } else { setTimeout(() => { document.getElementById(loadId).remove(); addMsg(localBrain(txt), 'bot'); }, 1000); }
+        }
+
+        function addMsg(txt, type) {
+            const area = document.getElementById('msgs-area'); const d = document.createElement('div');
+            d.className = `msg ${type}`; d.innerHTML = txt; area.appendChild(d); area.scrollTop = area.scrollHeight;
+        }
+
+        function localBrain(txt) {
+            txt = txt.toLowerCase();
+            if(txt.includes("yorgun") || txt.includes("bitkin")) return "Yorgunluk geçer dostum. Bugün biraz erken yatıp kafanı dinlemeye ne dersin?";
+            if(txt.includes("aşk") || txt.includes("sevgi")) return "Gönül işleri karmaşık. Ama sen kalbini ferah tut. Anlatmak istersen dinliyorum.";
+            if(txt.includes("sınav") || txt.includes("ders")) return "Dersler, notlar hallolur. Sen elinden geleni yap.";
+            if(txt.includes("anahtar") || txt.includes("api")) return "Sağ alttaki çark (⚙️) simgesine tıklayıp Google API anahtarını girersen beni gerçek zekaya dönüştürebilirsin.";
+            const randoms = ["Seni çok iyi anlıyorum dostum.", "Bu konuda haklı olabilirsin.", "Peki bu durum seni nasıl hissettiriyor?", "Seni dinlemek güzel."];
+            return randoms[Math.floor(Math.random() * randoms.length)];
+        }
+
+        function toggleApiInput() {
+            const k = prompt("Gerçek Gemini Zekası İçin API Anahtarı Gir (Yoksa Boş Bırak):", apiKey);
+            if(k !== null) { apiKey = k.trim(); localStorage.setItem("my_gemini_key", apiKey); location.reload(); }
+        }
+    </script>
+</body>
+</html>
